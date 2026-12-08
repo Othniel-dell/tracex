@@ -23,19 +23,7 @@ export default function ReportsScreen() {
   return (
     <ScreenShell
       title="Fleet Reports"
-      subtitle="Distance, telemetry records & alerts"
-      showBack
-      rightAction={
-        <Pressable
-          onPress={async () => {
-            const msg = await generateReportAlert();
-            Alert.alert('Report Summary', msg);
-          }}
-          style={[styles.genBtn, { backgroundColor: colors.primary }]}>
-          <Ionicons name="document-text-outline" size={16} color="#ffffff" />
-          <Text style={styles.genText}>Generate</Text>
-        </Pressable>
-      }>
+      subtitle="Distance, telemetry records & alerts">
       <View style={styles.kpiRow}>
         <KpiTile label="Total Distance" value={`${totalDist} km`} icon="map" tone="primary" />
         <KpiTile label="AVL Records" value={totalRecords} icon="analytics" tone="accent" />
@@ -53,6 +41,21 @@ export default function ReportsScreen() {
       />
 
       <SectionTitle title="Per-Vehicle Telemetry Summary" />
+
+      <View style={styles.bodyActionRow}>
+        <Text style={[styles.summarySub, { color: colors.textSecondary }]}>
+          {reports.length} vehicle(s) tracked
+        </Text>
+        <Pressable
+          onPress={async () => {
+            const msg = await generateReportAlert();
+            Alert.alert('Report Summary', msg);
+          }}
+          style={[styles.genBtn, { backgroundColor: colors.primary }]}>
+          <Ionicons name="document-text-outline" size={16} color="#ffffff" />
+          <Text style={styles.genText}>Generate Summary</Text>
+        </Pressable>
+      </View>
 
       {reports.length === 0 ? (
         <EmptyState
@@ -98,12 +101,18 @@ export default function ReportsScreen() {
 }
 
 const styles = StyleSheet.create({
+  bodyActionRow: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    justifyContent: 'space-between',
+  },
+  summarySub: { fontSize: 13, fontWeight: '600' },
   genBtn: {
     flexDirection: 'row',
     alignItems: 'center',
     gap: 5,
-    paddingHorizontal: 10,
-    paddingVertical: 7,
+    paddingHorizontal: 12,
+    paddingVertical: 8,
     borderRadius: 10,
   },
   genText: { color: '#ffffff', fontSize: 12, fontWeight: '700' },

@@ -8,7 +8,6 @@ import {
   EmptyState,
   KpiTile,
   ScreenShell,
-  SectionTitle,
   StatusBadge,
 } from '@/components/tracker-ui';
 import { useTracker } from '@/context/TrackerContext';
@@ -22,23 +21,24 @@ export default function DeviceManagementScreen() {
   return (
     <ScreenShell
       title="Device Management"
-      subtitle="Live Teltonika FMB920 hardware & SIM telemetry"
-      showBack
-      rightAction={
-        <Pressable
-          onPress={() => router.push('/vehicles')}
-          style={[styles.addBtn, { backgroundColor: colors.primary }]}>
-          <Ionicons name="add" size={16} color="#ffffff" />
-          <Text style={styles.addBtnText}>Add Tracker</Text>
-        </Pressable>
-      }>
+      subtitle="Live Teltonika FMB920 hardware & SIM telemetry">
       <View style={styles.kpiRow}>
         <KpiTile label="Total Trackers" value={devices.length} icon="hardware-chip" tone="primary" />
         <KpiTile label="Online" value={online} icon="radio" tone="accent" />
         <KpiTile label="Offline" value={offline} icon="cloud-offline" tone="danger" />
       </View>
 
-      <SectionTitle title="Registered Teltonika Devices" />
+      <View style={styles.bodyActionRow}>
+        <Text style={[styles.sectionHeading, { color: colors.text }]}>
+          Registered Teltonika Devices
+        </Text>
+        <Pressable
+          onPress={() => router.push('/vehicles')}
+          style={[styles.addBtn, { backgroundColor: colors.primary }]}>
+          <Ionicons name="add" size={16} color="#ffffff" />
+          <Text style={styles.addBtnText}>Add Tracker</Text>
+        </Pressable>
+      </View>
 
       {devices.length === 0 ? (
         <EmptyState
@@ -114,12 +114,19 @@ export default function DeviceManagementScreen() {
 }
 
 const styles = StyleSheet.create({
+  bodyActionRow: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    justifyContent: 'space-between',
+    gap: 10,
+  },
+  sectionHeading: { fontSize: 15, fontWeight: '700' },
   addBtn: {
     flexDirection: 'row',
     alignItems: 'center',
     gap: 4,
-    paddingHorizontal: 10,
-    paddingVertical: 7,
+    paddingHorizontal: 12,
+    paddingVertical: 8,
     borderRadius: 10,
   },
   addBtnText: { color: '#ffffff', fontSize: 12, fontWeight: '700' },

@@ -3,6 +3,7 @@ import { router, usePathname } from 'expo-router';
 import React, { useEffect, useState } from 'react';
 import {
   Animated,
+  Image,
   Pressable,
   ScrollView,
   StyleSheet,
@@ -73,9 +74,10 @@ function SidebarContent({ showClose }: { showClose: boolean }) {
     <SafeAreaView style={styles.safe} edges={['top', 'bottom']}>
       <View style={[styles.brandRow, { borderBottomColor: colors.border }]}>
         <View style={styles.brandLeft}>
-          <View style={[styles.brandIcon, { backgroundColor: colors.accent }]}>
-            <Ionicons name="compass" size={18} color="#0a1220" />
-          </View>
+          <Image
+            source={require('@/assets/images/tracex-logo.png')}
+            style={styles.brandLogo}
+          />
           <Text style={[styles.brandText, { color: colors.accent }]}>TraceX Tracker</Text>
         </View>
         {showClose && (
@@ -304,12 +306,10 @@ const styles = StyleSheet.create({
     alignItems: 'center',
     gap: 10,
   },
-  brandIcon: {
-    width: 30,
-    height: 30,
-    borderRadius: 15,
-    alignItems: 'center',
-    justifyContent: 'center',
+  brandLogo: {
+    width: 32,
+    height: 32,
+    borderRadius: 8,
   },
   brandText: {
     fontSize: 17,

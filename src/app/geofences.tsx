@@ -10,9 +10,11 @@ import {
   View,
 } from 'react-native';
 
+import SatelliteMap from '@/components/satellite-map';
 import {
   Card,
   EmptyState,
+  KpiTile,
   ScreenShell,
   SectionTitle,
   StatusBadge,
@@ -89,11 +91,25 @@ export default function GeofencesScreen() {
     setEditModalOpen(false);
   };
 
+  const activeZones = geofences.filter((g) => g.is_active).length;
+  const pausedZones = geofences.length - activeZones;
+  const vehiclesInsideCount = geofences.reduce(
+    (acc, g) => acc + g.vehicles_inside.length,
+    0
+  );
+
   return (
     <ScreenShell
       title="Geofences"
       subtitle="Real geofence zones evaluated against live vehicle positions"
       showBack>
+      <View style={styles.kpiRow}>
+        <KpiTile label="Total Zones" value={geofences.length} icon="scan-circle" tone="primary" />
+        <KpiTile label="Active Zones" value={activeZones} icon="shield-checkmark" tone="accent" />
+        <KpiTile label="Vehicles Inside" value={vehiclesInsideCount} icon="car" tone="success" />
+        <KpiTile label="Paused Zones" value={pausedZones} icon="pause-circle" tone="warning" />
+      </View>
+
       {/* Inline Create Geofence Zone matching web app */}
       <Card>
         <Text style={[styles.sectionHeader, { color: colors.text }]}>Create Geofence Zone</Text>
@@ -145,53 +161,13 @@ export default function GeofencesScreen() {
         </View>
       </Card>
 
-      {/* Geofence Zone Map Preview */}
+      {/* Geofence Satellite Map */}
       <Card>
         <View style={styles.mapHeader}>
-          <Text style={[styles.sectionHeader, { color: colors.text }]}>Geofence Map Preview</Text>
+          <Text style={[styles.sectionHeader, { color: colors.text }]}>Geofence Satellite Map</Text>
           <StatusBadge label={`${geofences.length} ZONES`} tone="accent" />
         </View>
-        <View
-          style={[
-            styles.mapCanvas,
-            { backgroundColor: colors.background, borderColor: colors.border },
-          ]}>
-          {geofences.map((g, idx) => {
-            const leftPct = 18 + ((idx * 27) % 62);
-            const topPct = 22 + ((idx * 29) % 52);
-            return (
-              <View
-                key={g.id}
-                style={[styles.zonePin, { left: `${leftPct}%`, top: `${topPct}%` }]}>
-                <View
-                  style={[
-                    styles.zoneCircle,
-                    {
-                      borderColor: g.is_active ? colors.primary : colors.textMuted,
-                      backgroundColor: g.is_active ? `${colors.primary}22` : `${colors.textMuted}22`,
-                    },
-                  ]}>
-                  <Text style={[styles.zonePinText, { color: colors.text }]} numberOfLines={1}>
-                    {g.name}
-                  </Text>
-                </View>
-              </View>
-            );
-          })}
-          {vehicles.slice(0, 4).map((v, idx) => (
-            <View
-              key={v.id}
-              style={[
-                styles.vehDot,
-                {
-                  left: `${25 + ((idx * 21) % 55)}%`,
-                  top: `${30 + ((idx * 25) % 45)}%`,
-                  backgroundColor: v.is_online ? colors.accent : colors.textMuted,
-                },
-              ]}
-            />
-          ))}
-        </View>
+        <SatelliteMap vehicles={vehicles} geofences={geofences} height={220} zoom={12} />
       </Card>
 
       <SectionTitle title="Configured Geofences" />
@@ -337,6 +313,7 @@ export default function GeofencesScreen() {
 }
 
 const styles = StyleSheet.create({
+  kpiRow: { flexDirection: 'row', flexWrap: 'wrap', gap: 10 },
   sectionHeader: { fontSize: 15, fontWeight: '700' },
   inlineGrid: { gap: 10 },
   inlineInput: {

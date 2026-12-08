@@ -3,6 +3,7 @@ import { router } from 'expo-router';
 import React from 'react';
 import { Pressable, StyleSheet, Text, View, useWindowDimensions } from 'react-native';
 
+import SatelliteMap from '@/components/satellite-map';
 import { Card, ScreenShell } from '@/components/tracker-ui';
 import { useTracker } from '@/context/TrackerContext';
 
@@ -125,45 +126,7 @@ export default function DashboardScreen() {
             </Pressable>
           </View>
 
-          <Pressable
-            onPress={() => router.push('/live')}
-            style={[
-              styles.mapPreview,
-              { backgroundColor: colors.background, borderColor: colors.border },
-            ]}>
-            <View style={[styles.ringOuter, { borderColor: `${colors.accent}33` }]} />
-            <View style={[styles.ringInner, { borderColor: `${colors.accent}44` }]} />
-            {vehicles.length === 0 ? (
-              <Text style={[styles.mapEmptyText, { color: colors.textMuted }]}>
-                No live vehicle coordinates yet
-              </Text>
-            ) : (
-              vehicles.slice(0, 6).map((v, idx) => {
-                const leftPct = 15 + ((idx * 23) % 68);
-                const topPct = 20 + ((idx * 27) % 58);
-                const pinColor = !v.is_online
-                  ? colors.textMuted
-                  : v.speed > 80
-                    ? colors.danger
-                    : colors.accent;
-                return (
-                  <View
-                    key={v.id}
-                    style={[styles.pinWrap, { left: `${leftPct}%`, top: `${topPct}%` }]}>
-                    <View style={[styles.pinDot, { backgroundColor: pinColor }]}>
-                      <Ionicons name="navigate" size={11} color="#0a1220" />
-                    </View>
-                    <View
-                      style={[styles.pinTag, { backgroundColor: colors.backgroundElement }]}>
-                      <Text style={[styles.pinTagText, { color: colors.text }]}>
-                        {v.plate_number}
-                      </Text>
-                    </View>
-                  </View>
-                );
-              })
-            )}
-          </Pressable>
+          <SatelliteMap vehicles={vehicles} height={240} />
         </Card>
 
         <Card style={isWide ? styles.flex1 : undefined}>

@@ -1,4 +1,5 @@
 import AsyncStorage from '@react-native-async-storage/async-storage';
+import Constants from 'expo-constants';
 import React, {
   createContext,
   useCallback,
@@ -7,6 +8,7 @@ import React, {
   useMemo,
   useState,
 } from 'react';
+import { Platform } from 'react-native';
 
 import { Colors, type ThemePalette } from '@/constants/theme';
 import type {
@@ -30,7 +32,17 @@ const STORAGE_SESSION_KEY = 'tracex_auth_session_v1';
 const STORAGE_THEME_KEY = 'tracex_theme_mode_v1';
 const STORAGE_SERVER_KEY = 'tracex_server_url_v1';
 
-const DEFAULT_SERVER_URL = 'http://127.0.0.1:8000';
+function getDefaultServerUrl(): string {
+  if (Platform.OS !== 'web') {
+    const host = Constants.expoConfig?.hostUri?.split(':')[0];
+    if (host) {
+      return `http://${host}:8000`;
+    }
+  }
+  return 'http://127.0.0.1:8000';
+}
+
+const DEFAULT_SERVER_URL = getDefaultServerUrl();
 
 export interface LoginInput {
   username: string;
@@ -237,7 +249,14 @@ export function TrackerProvider({ children }: { children: React.ReactNode }) {
           setThemeMode(savedTheme);
         }
         if (savedServer) {
-          setServerUrlState(savedServer);
+          const isLocalhost =
+            savedServer.includes('127.0.0.1') || savedServer.includes('localhost');
+          if (Platform.OS !== 'web' && isLocalhost) {
+            setServerUrlState(DEFAULT_SERVER_URL);
+            AsyncStorage.setItem(STORAGE_SERVER_KEY, DEFAULT_SERVER_URL).catch(() => {});
+          } else {
+            setServerUrlState(savedServer);
+          }
         }
       } catch {
         // Ignore corrupt storage
@@ -323,20 +342,41 @@ export function TrackerProvider({ children }: { children: React.ReactNode }) {
     }
   }, [serverUrl]);
 
-  // Auto-sync live telemetry every 1 minute while authenticated
+  // Auto-sync full dataset every 1 minute and live vehicle positions every 10 seconds
   useEffect(() => {
     if (!isHydrated || !session) return;
     const initialTimer = setTimeout(() => {
       refreshAll().catch(() => {});
     }, 0);
-    const intervalId = setInterval(() => {
+
+    const liveIntervalId = setInterval(() => {
+      const base = normalizeServerUrl(serverUrl);
+      fetchJsonWithTimeout<{
+        vehicles?: Vehicle[];
+        alerts?: AlertItem[];
+        recent_activity?: ActivityItem[];
+      }>(`${base}/api/live-vehicles/`)
+        .then((liveData) => {
+          setVehicles(liveData.vehicles ?? []);
+          if (liveData.recent_activity) {
+            setActivities(liveData.recent_activity);
+          }
+          setConnectionStatus('connected');
+          setLastError(null);
+        })
+        .catch(() => {});
+    }, 10000);
+
+    const fullIntervalId = setInterval(() => {
       refreshAll().catch(() => {});
     }, 60000);
+
     return () => {
       clearTimeout(initialTimer);
-      clearInterval(intervalId);
+      clearInterval(liveIntervalId);
+      clearInterval(fullIntervalId);
     };
-  }, [isHydrated, refreshAll, session]);
+  }, [isHydrated, refreshAll, serverUrl, session]);
 
   const signIn = useCallback(
     async ({ username, password, portalRole, serverUrl: customUrl, rememberMe = true }: LoginInput) => {

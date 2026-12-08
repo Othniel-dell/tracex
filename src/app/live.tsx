@@ -2,6 +2,7 @@ import { Ionicons } from '@expo/vector-icons';
 import React, { useMemo, useState } from 'react';
 import { Alert, Pressable, StyleSheet, Text, View } from 'react-native';
 
+import SatelliteMap from '@/components/satellite-map';
 import {
   BreakdownCard,
   Card,
@@ -73,64 +74,22 @@ export default function LiveTrackingScreen() {
           { label: 'Offline', count: offlineCount, color: colors.danger },
         ]}
       />
-      {/* Interactive Radar / Map Canvas */}
+      {/* Interactive Satellite Map */}
       <Card style={styles.mapCard}>
         <View style={styles.mapHeader}>
           <Text style={[styles.mapTitle, { color: colors.text }]}>
-            Live Fleet Radar ({vehicles.filter((v) => v.is_online).length}/{vehicles.length} Online)
+            Live Satellite Map ({onlineCount}/{vehicles.length} Online)
           </Text>
           <StatusBadge label={`${geofences.filter((g) => g.is_active).length} ZONES`} tone="accent" />
         </View>
 
-        <View
-          style={[
-            styles.radarCanvas,
-            { backgroundColor: colors.background, borderColor: colors.border },
-          ]}>
-          {/* Grid rings */}
-          <View style={[styles.ringOuter, { borderColor: `${colors.accent}33` }]} />
-          <View style={[styles.ringInner, { borderColor: `${colors.accent}44` }]} />
-
-          {vehicles.map((v, idx) => {
-            const isSelected = selectedVehicle?.id === v.id;
-            const leftPct = 18 + ((idx * 23) % 66);
-            const topPct = 22 + ((idx * 29) % 58);
-            const pinColor = !v.is_online
-              ? colors.textMuted
-              : v.speed > 80
-                ? colors.danger
-                : v.speed > 0
-                  ? colors.accent
-                  : colors.primary;
-
-            return (
-              <Pressable
-                key={v.id}
-                onPress={() => setSelectedId(v.id)}
-                style={[
-                  styles.pinWrap,
-                  { left: `${leftPct}%`, top: `${topPct}%` },
-                ]}>
-                <View
-                  style={[
-                    styles.pinDot,
-                    {
-                      backgroundColor: pinColor,
-                      borderColor: isSelected ? '#ffffff' : 'transparent',
-                      transform: [{ scale: isSelected ? 1.2 : 1 }],
-                    },
-                  ]}>
-                  <Ionicons name="navigate" size={12} color="#0a1220" />
-                </View>
-                <View style={[styles.pinLabel, { backgroundColor: colors.backgroundElement }]}>
-                  <Text style={[styles.pinText, { color: colors.text }]}>
-                    {v.plate_number}
-                  </Text>
-                </View>
-              </Pressable>
-            );
-          })}
-        </View>
+        <SatelliteMap
+          vehicles={vehicles}
+          geofences={geofences}
+          height={250}
+          selectedVehicleId={selectedVehicle?.id}
+          onSelectVehicle={(id) => setSelectedId(id)}
+        />
 
         {selectedVehicle ? (
           <View style={[styles.selectedBanner, { backgroundColor: colors.backgroundElevated }]}>

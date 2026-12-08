@@ -1,5 +1,5 @@
 import { Ionicons } from '@expo/vector-icons';
-import { router } from 'expo-router';
+import { router, usePathname } from 'expo-router';
 import React from 'react';
 import {
   Platform,
@@ -14,7 +14,7 @@ import {
   type StyleProp,
   type ViewStyle,
 } from 'react-native';
-import { SafeAreaView } from 'react-native-safe-area-context';
+import { SafeAreaView, useSafeAreaInsets } from 'react-native-safe-area-context';
 
 import { MaxContentWidth, Spacing } from '@/constants/theme';
 import { useTracker } from '@/context/TrackerContext';
@@ -22,7 +22,6 @@ import { useTracker } from '@/context/TrackerContext';
 export function ScreenShell({
   title,
   subtitle,
-  showBack = false,
   rightAction,
   children,
 }: {
@@ -44,7 +43,10 @@ export function ScreenShell({
   } = useTracker();
 
   const { width } = useWindowDimensions();
+  const insets = useSafeAreaInsets();
   const isWide = width >= 960;
+  const isCompactPhone = width < 360;
+  const pathname = usePathname();
 
   const statusColor =
     connectionStatus === 'connected'
@@ -77,14 +79,6 @@ export function ScreenShell({
               style={[styles.iconBtn, { backgroundColor: colors.backgroundElevated }]}
               hitSlop={8}>
               <Ionicons name="menu-outline" size={21} color={colors.text} />
-            </Pressable>
-          )}
-          {showBack && (
-            <Pressable
-              onPress={() => router.back()}
-              style={[styles.iconBtn, { backgroundColor: colors.backgroundElevated }]}
-              hitSlop={8}>
-              <Ionicons name="chevron-back" size={20} color={colors.text} />
             </Pressable>
           )}
           <View style={styles.titleWrap}>
@@ -148,7 +142,10 @@ export function ScreenShell({
 
       <ScrollView
         style={styles.scroll}
-        contentContainerStyle={styles.scrollContent}
+        contentContainerStyle={[
+          styles.scrollContent,
+          !isWide && { paddingBottom: 92 + insets.bottom },
+        ]}
         showsVerticalScrollIndicator={false}
         refreshControl={
           <RefreshControl
@@ -159,6 +156,91 @@ export function ScreenShell({
         }>
         <View style={styles.innerContainer}>{children}</View>
       </ScrollView>
+
+      {!isWide && (
+        <View
+          style={[
+            styles.mobileTabBar,
+            {
+              backgroundColor: colors.backgroundElement,
+              borderTopColor: colors.border,
+              paddingBottom: Math.max(insets.bottom, 10),
+            },
+          ]}>
+          {(
+            [
+              {
+                label: 'Dashboard',
+                route: '/',
+                icon: 'pie-chart-outline',
+                activeIcon: 'pie-chart',
+              },
+              {
+                label: 'Live Map',
+                route: '/live',
+                icon: 'location-outline',
+                activeIcon: 'location',
+              },
+              {
+                label: 'Vehicles',
+                route: '/vehicles',
+                icon: 'car-outline',
+                activeIcon: 'car',
+              },
+              {
+                label: 'Alerts',
+                route: '/alerts',
+                icon: 'notifications-outline',
+                activeIcon: 'notifications',
+              },
+            ] as const
+          ).map((tab) => {
+            const active =
+              tab.route === '/'
+                ? pathname === '/' || pathname === '/index'
+                : pathname === tab.route;
+            return (
+              <Pressable
+                key={tab.route}
+                onPress={() => router.replace(tab.route)}
+                style={styles.mobileTabItem}>
+                <View
+                  style={[
+                    styles.mobileTabPill,
+                    active && { backgroundColor: `${colors.accent}22` },
+                  ]}>
+                  <View style={styles.mobileTabIconWrap}>
+                    <Ionicons
+                      name={active ? tab.activeIcon : tab.icon}
+                      size={isCompactPhone ? 19 : 22}
+                      color={active ? colors.accent : colors.textSecondary}
+                    />
+                    {tab.route === '/alerts' && unresolvedAlertCount > 0 && (
+                      <View style={[styles.mobileTabBadge, { backgroundColor: colors.danger }]}>
+                        <Text style={styles.badgeText}>
+                          {unresolvedAlertCount > 9 ? '9+' : unresolvedAlertCount}
+                        </Text>
+                      </View>
+                    )}
+                  </View>
+                </View>
+                <Text
+                  numberOfLines={1}
+                  style={[
+                    styles.mobileTabLabel,
+                    {
+                      fontSize: isCompactPhone ? 10 : 11,
+                      color: active ? colors.accent : colors.textSecondary,
+                      fontWeight: active ? '800' : '600',
+                    },
+                  ]}>
+                  {tab.label}
+                </Text>
+              </Pressable>
+            );
+          })}
+        </View>
+      )}
     </SafeAreaView>
   );
 }
@@ -585,6 +667,43 @@ const styles = StyleSheet.create({
   emptyBtnText: {
     color: '#ffffff',
     fontSize: 13,
+    fontWeight: '700',
+  },
+  mobileTabBar: {
+    flexDirection: 'row',
+    borderTopWidth: 1,
+    paddingTop: 8,
+    paddingHorizontal: 6,
+  },
+  mobileTabItem: {
+    flex: 1,
+    alignItems: 'center',
+    justifyContent: 'center',
+    gap: 4,
+  },
+  mobileTabPill: {
+    paddingHorizontal: 14,
+    paddingVertical: 5,
+    borderRadius: 999,
+    alignItems: 'center',
+    justifyContent: 'center',
+  },
+  mobileTabIconWrap: {
+    position: 'relative',
+  },
+  mobileTabBadge: {
+    position: 'absolute',
+    top: -4,
+    right: -8,
+    minWidth: 15,
+    height: 15,
+    borderRadius: 8,
+    alignItems: 'center',
+    justifyContent: 'center',
+    paddingHorizontal: 3,
+  },
+  mobileTabLabel: {
+    fontSize: 10,
     fontWeight: '700',
   },
   breakdownTitle: {

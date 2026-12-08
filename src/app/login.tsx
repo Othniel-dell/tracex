@@ -3,6 +3,7 @@ import { router } from 'expo-router';
 import React, { useState } from 'react';
 import {
   ActivityIndicator,
+  Image,
   KeyboardAvoidingView,
   Platform,
   Pressable,
@@ -53,7 +54,8 @@ export default function LoginScreen() {
   const [showPassword, setShowPassword] = useState(false);
   const [rememberMe, setRememberMe] = useState(true);
   const [showServerConfig, setShowServerConfig] = useState(false);
-  const [serverUrl, setServerUrl] = useState(storedServerUrl);
+  const [customServerUrl, setCustomServerUrl] = useState<string | null>(null);
+  const serverUrl = customServerUrl ?? storedServerUrl;
   const [error, setError] = useState<string | null>(null);
   const [loading, setLoading] = useState(false);
 
@@ -91,9 +93,10 @@ export default function LoginScreen() {
           <View style={styles.container}>
             {/* Brand Logo */}
             <View style={styles.logoRow}>
-              <View style={styles.logoIcon}>
-                <Ionicons name="compass" size={24} color="#0a1220" />
-              </View>
+              <Image
+                source={require('@/assets/images/tracex-logo.png')}
+                style={styles.logoImage}
+              />
               <Text style={styles.logoText}>TraceX Tracker</Text>
             </View>
 
@@ -191,8 +194,8 @@ export default function LoginScreen() {
                     <Ionicons name="globe-outline" size={18} color="#64748b" />
                     <TextInput
                       value={serverUrl}
-                      onChangeText={setServerUrl}
-                      placeholder="http://127.0.0.1:8000"
+                      onChangeText={setCustomServerUrl}
+                      placeholder="http://192.168.100.34:8000"
                       placeholderTextColor="#64748b"
                       autoCapitalize="none"
                       autoCorrect={false}
@@ -273,13 +276,10 @@ const styles = StyleSheet.create({
     alignItems: 'center',
     gap: 12,
   },
-  logoIcon: {
-    width: 42,
-    height: 42,
-    borderRadius: 21,
-    backgroundColor: '#20c997',
-    alignItems: 'center',
-    justifyContent: 'center',
+  logoImage: {
+    width: 48,
+    height: 48,
+    borderRadius: 12,
   },
   logoText: {
     fontSize: 28,

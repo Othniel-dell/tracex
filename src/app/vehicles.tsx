@@ -190,15 +190,7 @@ export default function VehiclesScreen() {
   return (
     <ScreenShell
       title="Vehicles"
-      subtitle="Manage and monitor your fleet vehicles"
-      rightAction={
-        <Pressable
-          onPress={openCreateModal}
-          style={[styles.addBtn, { backgroundColor: colors.primary }]}>
-          <Ionicons name="add" size={18} color="#ffffff" />
-          <Text style={styles.addBtnText}>Add</Text>
-        </Pressable>
-      }>
+      subtitle="Manage and monitor your fleet vehicles">
       {/* 5 Stat Cards matching web app Vehicles screen */}
       <View style={styles.statsRow}>
         {statCards.map((s) => (
@@ -332,6 +324,18 @@ export default function VehiclesScreen() {
             <Text style={[styles.quickText, { color: colors.text }]}>Schedule Maintenance</Text>
           </Pressable>
         </Card>
+      </View>
+
+      <View style={styles.bodyActionRow}>
+        <Text style={[styles.sectionHeading, { color: colors.text }]}>
+          Fleet Vehicles ({filtered.length})
+        </Text>
+        <Pressable
+          onPress={openCreateModal}
+          style={[styles.addBtn, { backgroundColor: colors.primary }]}>
+          <Ionicons name="add" size={18} color="#ffffff" />
+          <Text style={styles.addBtnText}>Add Vehicle</Text>
+        </Pressable>
       </View>
 
       <SearchBar
@@ -540,12 +544,22 @@ export default function VehiclesScreen() {
 }
 
 const styles = StyleSheet.create({
+  bodyActionRow: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    justifyContent: 'space-between',
+    marginTop: 4,
+  },
+  sectionHeading: {
+    fontSize: 16,
+    fontWeight: '700',
+  },
   addBtn: {
     flexDirection: 'row',
     alignItems: 'center',
-    gap: 4,
-    paddingHorizontal: 10,
-    paddingVertical: 7,
+    gap: 5,
+    paddingHorizontal: 12,
+    paddingVertical: 8,
     borderRadius: 10,
   },
   addBtnText: {
